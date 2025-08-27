@@ -21,5 +21,8 @@ class Cart < ApplicationRecord
 
   def touch_interaction!
     update(last_interaction_at: Time.current)
+    if abandoned
+      update(abandoned: false)
+    end
   end
 end
