@@ -5,7 +5,7 @@ class Cart < ApplicationRecord
   has_many :products, through: :cart_items
 
   def calculate_total_price
-    cart_items.includes(:product).sum { |item| item.total_price }
+    self.total_price = cart_items.includes(:product).sum { |item| item.total_price }
   end
 
   def mark_as_abandoned
