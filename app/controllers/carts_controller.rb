@@ -30,11 +30,20 @@ class CartsController < ApplicationController
   private
 
   def add_or_update_item
-    product = Product.find(params[:product_id])
+    product = Product.find_by(id: params[:product_id])
+    unless product
+      render json: { error: "Produto não encontrado" }, status: :not_found
+      return
+    end
+    
     item = @cart.cart_items.find_or_initialize_by(product: product)
     item.quantity = params[:quantity].to_i
-    item.save!
-    render json: serialize_cart
+    
+    if item.save
+      render json: serialize_cart
+    else
+      render json: { error: item.errors.full_messages }, status: :unprocessable_entity
+    end
   end
 
   def set_cart
