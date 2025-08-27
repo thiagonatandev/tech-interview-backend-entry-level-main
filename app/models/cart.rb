@@ -5,7 +5,12 @@ class Cart < ApplicationRecord
   has_many :products, through: :cart_items
 
   def calculate_total_price
-    self.total_price = cart_items.includes(:product).sum { |item| item.total_price }
+    cart_items.joins(:product).sum('cart_items.quantity * products.price')
+  end
+
+  def update_cart_total
+    new_total = calculate_total_price
+    update(total_price: new_total) if total_price != new_total
   end
 
   def mark_as_abandoned
