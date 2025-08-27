@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 require 'sidekiq/testing'
 
@@ -15,9 +17,9 @@ RSpec.describe MarkCartAsAbandonedJob, type: :job do
     end
 
     it 'is enqueued' do
-      expect {
+      expect do
         described_class.perform_async
-      }.to change(described_class.jobs, :size).by(1)
+      end.to change(described_class.jobs, :size).by(1)
     end
   end
 
@@ -29,25 +31,25 @@ RSpec.describe MarkCartAsAbandonedJob, type: :job do
     it 'marks carts as abandoned if inactive for 3 hours' do
       job = described_class.new
 
-      expect {
+      expect do
         job.send(:mark_abandoned_carts)
-      }.to change { active_old_cart.reload.abandoned }.from(false).to(true)
+      end.to change { active_old_cart.reload.abandoned }.from(false).to(true)
     end
 
     it 'does not mark recent carts as abandoned' do
       job = described_class.new
 
-      expect {
+      expect do
         job.send(:mark_abandoned_carts)
-      }.not_to change { active_recent_cart.reload.abandoned }
+      end.not_to(change { active_recent_cart.reload.abandoned })
     end
 
     it 'does not change already abandoned carts' do
       job = described_class.new
 
-      expect {
+      expect do
         job.send(:mark_abandoned_carts)
-      }.not_to change { already_abandoned_cart.reload.abandoned }
+      end.not_to(change { already_abandoned_cart.reload.abandoned })
     end
   end
 
@@ -59,9 +61,9 @@ RSpec.describe MarkCartAsAbandonedJob, type: :job do
     it 'removes carts abandoned for more than 7 days' do
       job = described_class.new
 
-      expect {
+      expect do
         job.send(:remove_old_abandoned_carts)
-      }.to change { Cart.count }.by(-1)
+      end.to change { Cart.count }.by(-1)
 
       expect(Cart.exists?(old_abandoned_cart.id)).to be_falsey
     end
@@ -69,17 +71,17 @@ RSpec.describe MarkCartAsAbandonedJob, type: :job do
     it 'does not remove recently abandoned carts' do
       job = described_class.new
 
-      expect {
+      expect do
         job.send(:remove_old_abandoned_carts)
-      }.not_to change { recent_abandoned_cart.reload }
+      end.not_to(change { recent_abandoned_cart.reload })
     end
 
     it 'does not remove active carts even if old' do
       job = described_class.new
 
-      expect {
+      expect do
         job.send(:remove_old_abandoned_carts)
-      }.not_to change { active_old_cart.reload }
+      end.not_to(change { active_old_cart.reload })
     end
   end
 

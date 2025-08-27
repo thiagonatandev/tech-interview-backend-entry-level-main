@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe CartItem, type: :model do
@@ -9,13 +11,13 @@ RSpec.describe CartItem, type: :model do
     it 'validates numericality of quantity' do
       cart_item.quantity = 0
       expect(cart_item.valid?).to be_falsey
-      expect(cart_item.errors[:quantity]).to include("must be greater than 0")
+      expect(cart_item.errors[:quantity]).to include('must be greater than 0')
     end
 
     it 'validates quantity is greater than 0' do
       cart_item.quantity = -1
       expect(cart_item.valid?).to be_falsey
-      expect(cart_item.errors[:quantity]).to include("must be greater than 0")
+      expect(cart_item.errors[:quantity]).to include('must be greater than 0')
     end
 
     it 'is valid with proper attributes' do

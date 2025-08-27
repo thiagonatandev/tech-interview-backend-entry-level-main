@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CartsController < ApplicationController
   before_action :set_cart
 
@@ -23,7 +25,7 @@ class CartsController < ApplicationController
       item.destroy
       render json: serialize_cart
     else
-      render json: { error: "Produto não encontrado no carrinho" }, status: :not_found
+      render json: { error: 'Produto não encontrado no carrinho' }, status: :not_found
     end
   end
 
@@ -32,13 +34,13 @@ class CartsController < ApplicationController
   def add_or_update_item
     product = Product.find_by(id: params[:product_id])
     unless product
-      render json: { error: "Produto não encontrado" }, status: :not_found
+      render json: { error: 'Produto não encontrado' }, status: :not_found
       return
     end
-    
+
     item = @cart.cart_items.find_or_initialize_by(product: product)
     item.quantity = params[:quantity].to_i
-    
+
     if item.save
       render json: serialize_cart
     else
@@ -48,10 +50,10 @@ class CartsController < ApplicationController
 
   def set_cart
     @cart = Cart.find_by(id: session[:cart_id])
-    unless @cart
-      @cart = Cart.create!
-      session[:cart_id] = @cart.id
-    end
+    return if @cart
+
+    @cart = Cart.create!
+    session[:cart_id] = @cart.id
   end
 
   def serialize_cart
